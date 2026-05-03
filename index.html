@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday 💖</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial;}
+
+body{
+  min-height:100vh;
+  overflow-x:hidden;
+  color:white;
+  background:linear-gradient(-45deg,#ff4d6d,#7b2cbf,#240046,#ffafcc);
+  background-size:400% 400%;
+  animation:bgMove 10s infinite alternate;
+}
+
+@keyframes bgMove{
+  0%{background-position:left;}
+  100%{background-position:right;}
+}
+
+.bg-photo{
+  position:fixed;
+  inset:0;
+  background:url("1.jpg") center/cover no-repeat;
+  opacity:.35;
+  z-index:-3;
+  transition:1.5s;
+}
+
+.overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.45);
+  z-index:-2;
+}
+
+canvas{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:5;
+}
+
+.card{
+  width:92%;
+  max-width:430px;
+  margin:30px auto;
+  padding:25px;
+  text-align:center;
+  border-radius:28px;
+  background:rgba(255,255,255,.16);
+  backdrop-filter:blur(14px);
+  box-shadow:0 0 40px rgba(255,105,180,.8);
+}
+
+button{
+  margin:10px 5px;
+  padding:11px 18px;
+  border:none;
+  border-radius:25px;
+  background:#ff4d6d;
+  color:white;
+  cursor:pointer;
+}
+
+.music-active{
+  background:#ff006e;
+  box-shadow:0 0 25px rgba(255,0,110,.9);
+}
+
+.main-photo{
+  width:100%;
+  height:270px;
+  object-fit:cover;
+  border-radius:20px;
+  margin-top:15px;
+}
+
+.gallery{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin-top:10px;
+}
+
+.gallery img,
+.gallery video{
+  width:100%;
+  height:85px;
+  object-fit:cover;
+  border-radius:12px;
+  cursor:pointer;
+}
+
+.viewer{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.95);
+  display:none;
+  justify-content:center;
+  align-items:center;
+  z-index:10;
+}
+
+.viewer img,
+.viewer video{
+  max-width:90%;
+  max-height:85%;
+}
+
+.close{
+  position:absolute;
+  top:20px;
+  right:25px;
+  font-size:35px;
+  cursor:pointer;
+}
+
+/* floating hearts */
+@keyframes float{
+  to{transform:translateY(-110vh);opacity:0;}
+}
+.heart{
+  position:fixed;
+  bottom:-20px;
+  animation:float 6s linear forwards;
+}
+
+/* typing text */
+#typingText{
+  margin-top:10px;
+  line-height:1.6;
+  color:#ffe6f2;
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg-photo" id="bgPhoto"></div>
+<div class="overlay"></div>
+<canvas id="confetti"></canvas>
+
+<div class="card">
+  <h1>Happy Birthday, Allysa 💖</h1>
+
+  <!-- 💖 NEW SWEET MESSAGE -->
+  <p id="typingText"></p>
+
+  <button onclick="burstConfetti()">🎉 Surprise</button>
+  <button class="music-btn" onclick="toggleMusic()">🎧 Music</button>
+
+  <img id="mainPhoto" class="main-photo" src="1.jpg">
+
+  <div class="gallery">
+    <img src="1.jpg" onclick="selectPhoto('1.jpg')">
+    <img src="2.jpg" onclick="selectPhoto('2.jpg')">
+    <video src="3.mp4" onclick="openViewer('video','3.mp4')"></video>
+
+    <img src="4.jpg" onclick="selectPhoto('4.jpg')">
+    <img src="5.jpg" onclick="selectPhoto('5.jpg')">
+    <video src="6.mp4" onclick="openViewer('video','6.mp4')"></video>
+
+    <img src="7.jpg" onclick="selectPhoto('7.jpg')">
+    <img src="8.jpg" onclick="selectPhoto('8.jpg')">
+    <img src="9.jpg" onclick="selectPhoto('9.jpg')">
+
+    <img src="10.jpg" onclick="selectPhoto('10.jpg')">
+    <img src="11.jpg" onclick="selectPhoto('11.jpg')">
+    <img src="12.jpg" onclick="selectPhoto('12.jpg')">
+
+    <img src="13.jpg" onclick="selectPhoto('13.jpg')">
+    <img src="14.jpg" onclick="selectPhoto('14.jpg')">
+    <img src="15.jpg" onclick="selectPhoto('15.jpg')">
+
+    <img src="16.jpg" onclick="selectPhoto('16.jpg')">
+    <img src="17.jpg" onclick="selectPhoto('17.jpg')">
+    <img src="18.jpg" onclick="selectPhoto('18.jpg')">
+
+    <video src="19.mp4" onclick="openViewer('video','19.mp4')"></video>
+    <img src="20.jpg" onclick="selectPhoto('20.jpg')">
+  </div>
+</div>
+
+<div class="viewer" id="viewer">
+  <span class="close" onclick="closeViewer()">×</span>
+  <img id="viewImg">
+  <video id="viewVideo" controls></video>
+</div>
+
+<!-- 🎧 MUSIC -->
+<audio id="music" loop preload="auto">
+  <source src="music.mp3.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const music = document.getElementById("music");
+const musicBtn = document.querySelector(".music-btn");
+
+function playMusic(){
+  music.volume = 0.8;
+
+  music.play().then(()=>{
+    musicBtn.innerHTML = "🎶 Playing";
+    musicBtn.classList.add("music-active");
+  }).catch(error=>{
+    alert("Music cannot play. Check if music.mp3 is in the same folder as index.html.");
+    console.log(error);
+  });
+}
+
+function toggleMusic(){
+  if(music.paused){
+    playMusic();
+  }else{
+    music.pause();
+    musicBtn.innerHTML = "🎧 Music";
+    musicBtn.classList.remove("music-active");
+
+  }
+}
+
+/* 💖 TYPING MESSAGE */
+const message="Happy Birthday to the one who holds a special place sa akoang heart chaaars ampp! hahah. 💖 You are my peace, my happiness, and the one I’ll always choose aweeee hahaha Happy Birthday! d na mag minaldita enjoy your day hahahah -Natnat  . 🎂✨";
+let i=0;
+
+function typeMessage(){
+  if(i<message.length){
+    document.getElementById("typingText").innerHTML+=message[i];
+    i++;
+    setTimeout(typeMessage,40);
+  }
+}
+typeMessage();
+
+/* background rotation */
+const backgrounds=["1.jpg","4.jpg","8.jpg","12.jpg"];
+let bgIndex=0;
+
+setInterval(()=>{
+  bgIndex=(bgIndex+1)%backgrounds.length;
+  bgPhoto.style.backgroundImage=`url("${backgrounds[bgIndex]}")`;
+},4000);
+
+/* photo select */
+function selectPhoto(src){
+  mainPhoto.src=src;
+  openViewer("image",src);
+  burstConfetti();
+}
+
+/* viewer */
+function openViewer(type,src){
+  const viewer=document.getElementById("viewer");
+  const img=document.getElementById("viewImg");
+  const video=document.getElementById("viewVideo");
+
+  viewer.style.display="flex";
+
+  if(type==="image"){
+    img.src=src;
+    img.style.display="block";
+    video.style.display="none";
+  }else{
+    video.src=src;
+    video.style.display="block";
+    img.style.display="none";
+    video.play();
+  }
+}
+
+function closeViewer(){
+  document.getElementById("viewer").style.display="none";
+  document.getElementById("viewVideo").pause();
+}
+
+/* 🎧 MUSIC */
+function playMusic(){
+  music.volume=0;
+
+  music.play().then(()=>{
+    musicBtn.classList.add("music-active");
+    musicBtn.innerHTML="🎶 Playing";
+
+    let v=0;
+    const fade=setInterval(()=>{
+      v+=0.05;
+      music.volume=Math.min(v,0.9);
+      if(v>=0.9) clearInterval(fade);
+    },120);
+
+  }).catch(()=>{
+    console.log("Tap screen to start music");
+  });
+}
+
+function toggleMusic(){
+  if(music.paused){
+    playMusic();
+  }else{
+    music.pause();
+    musicBtn.classList.remove("music-active");
+    musicBtn.innerHTML="🎧 Music";
+  }
+}
+
+document.body.addEventListener("click",()=>{
+  if(music.paused) playMusic();
+},{once:true});
+
+/* 💖 hearts */
+setInterval(()=>{
+  const h=document.createElement("div");
+  h.className="heart";
+  h.innerHTML="💖";
+  h.style.left=Math.random()*100+"vw";
+  h.style.fontSize=(Math.random()*18+12)+"px";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),6000);
+},400);
+
+/* 🎉 confetti */
+const canvas=document.getElementById("confetti");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+let confetti=[];
+
+function createConfetti(n=150){
+  confetti=[];
+  for(let i=0;i<n;i++){
+    confetti.push({
+      x:Math.random()*canvas.width,
+      y:Math.random()*canvas.height,
+      r:Math.random()*5+2,
+      speed:Math.random()*3+1
+    });
+  }
+}
+
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  confetti.forEach(c=>{
+    ctx.fillStyle="#ff8fab";
+    ctx.fillRect(c.x,c.y,c.r,c.r);
+    c.y+=c.speed;
+    if(c.y>canvas.height){
+      c.y=0;
+      c.x=Math.random()*canvas.width;
+    }
+  });
+  requestAnimationFrame(draw);
+}
+
+function burstConfetti(){
+  createConfetti(250);
+}
+
+createConfetti();
+draw();
+</script>
+
+</body>
+</html>
